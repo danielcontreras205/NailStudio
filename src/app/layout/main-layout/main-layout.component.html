@@ -1,1 +1,70 @@
-<router-outlet />
+<div class="admin-shell">
+  <button
+    class="sidebar-backdrop"
+    [class.visible]="sidebarOpen"
+    aria-label="Cerrar menú"
+    (click)="sidebarOpen = false">
+  </button>
+
+  <aside class="sidebar" [class.open]="sidebarOpen">
+    <a class="brand" routerLink="/dashboard" aria-label="NailStudio, panel principal">
+      <span class="brand-mark">N</span>
+      <span class="brand-name">nail<span>studio</span><small>ADMINISTRACIÓN</small></span>
+    </a>
+
+    <div class="nav-caption">GENERAL</div>
+    <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <span class="nav-icon">⌂</span> Panel principal
+    </a>
+
+    <div class="nav-caption section-caption">GESTIÓN</div>
+    <a class="nav-link" routerLink="/dashboard/admin/usuarios" routerLinkActive="active">
+      <span class="nav-icon">♙</span> Usuarios
+    </a>
+    <a class="nav-link" routerLink="/dashboard/admin/personas" routerLinkActive="active">
+      <span class="nav-icon">♧</span> Personas
+    </a>
+    <a class="nav-link" routerLink="/dashboard/admin/tipos-estado" routerLinkActive="active">
+      <span class="nav-icon">◈</span> Tipos de estado
+    </a>
+    <a class="nav-link" routerLink="/dashboard/admin/estados" routerLinkActive="active">
+      <span class="nav-icon">◉</span> Estados
+    </a>
+
+    <div class="nav-caption section-caption">PARAMETRIZACIÓN</div>
+    <a class="nav-link" routerLink="/dashboard/admin/paises" routerLinkActive="active">
+      <span class="nav-icon">◎</span> Geografía
+    </a>
+    <a class="nav-link nested-link" routerLink="/dashboard/admin/departamentos" routerLinkActive="active">Departamentos</a>
+    <a class="nav-link nested-link" routerLink="/dashboard/admin/provincias" routerLinkActive="active">Provincias</a>
+    <a class="nav-link nested-link" routerLink="/dashboard/admin/ciudades" routerLinkActive="active">Ciudades</a>
+    <a class="nav-link" routerLink="/dashboard/admin/tipos-documento" routerLinkActive="active">
+      <span class="nav-icon">▤</span> Tipos de documento
+    </a>
+
+    <div class="sidebar-bottom">
+      <div class="account-card">
+        <span class="avatar">{{ (currentUser?.usuarioUsuario ?? 'A').slice(0, 1).toUpperCase() }}</span>
+        <span class="account-name">{{ currentUser?.usuarioUsuario ?? 'Administrador' }}<small>Sesión activa</small></span>
+        <button class="logout-button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="logout()">↪</button>
+      </div>
+    </div>
+  </aside>
+
+  <section class="main-column">
+    <header class="topbar">
+      <button class="menu-toggle" aria-label="Abrir menú" (click)="sidebarOpen = !sidebarOpen">☰</button>
+      <div class="topbar-heading">
+        <div class="breadcrumbs">NailStudio <span>/</span> Administración</div>
+        <h1>{{ pageTitle }}</h1>
+      </div>
+      <div class="topbar-user">
+        <span class="topbar-user-name">{{ currentUser?.usuarioUsuario ?? 'Administrador' }}</span>
+        <span class="avatar topbar-avatar">{{ (currentUser?.usuarioUsuario ?? 'A').slice(0, 1).toUpperCase() }}</span>
+      </div>
+    </header>
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </section>
+</div>

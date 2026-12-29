@@ -13,6 +13,10 @@ export const DASHBOARD_ROUTES: Routes = [
         path: '',
         pathMatch: 'full',
         loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent)
+      },
+      {
+        path: 'admin/:resource',
+        loadComponent: () => import('../admin/pages/resource-admin/resource-admin.component').then(m => m.ResourceAdminComponent)
       }
     ]
   }

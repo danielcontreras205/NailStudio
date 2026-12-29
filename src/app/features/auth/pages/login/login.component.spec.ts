@@ -76,4 +76,29 @@ describe('LoginComponent', () => {
     expect(component.errorMessage).toContain('Revisa tu usuario y contraseña');
     expect(component.isLoading).toBeFalse();
   });
+
+  it('should read the documented response envelope and store its login data', () => {
+    component.username = 'studioUser';
+    component.password = 'secret';
+    component.login();
+
+    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/auntenticar/login');
+    request.flush({
+      mesageCodigo: 200,
+      mesage: 'Login correcto',
+      datos: {
+        token: 'wrapped-token',
+        user: {
+          usuarioId: 2,
+          usuarioUuid: 'user-uuid',
+          usuarioUsuario: 'studioUser',
+          rolId: null
+        },
+        message: 'Login correcto'
+      }
+    });
+
+    expect(sessionStorage.getItem('nailstudio.auth.token')).toBe('wrapped-token');
+    expect(sessionStorage.getItem('nailstudio.auth.user')).toContain('studioUser');
+  });
 });

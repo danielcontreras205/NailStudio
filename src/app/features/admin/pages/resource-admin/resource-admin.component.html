@@ -1,0 +1,231 @@
+@if (config; as module) {
+  <section class="module-page">
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">MÓDULO ADMINISTRATIVO</div>
+        <h2>{{ module.title }}</h2>
+        <p>{{ module.description }}</p>
+      </div>
+      @if (module.editable) {
+        <button class="primary-button" type="button" (click)="openCreateForm()">
+          <span aria-hidden="true">＋</span> Nuevo registro
+        </button>
+      } @else {
+        <span class="readonly-badge">Solo consulta</span>
+      }
+    </div>
+
+    @if (successMessage) {
+      <div class="feedback success" role="status">{{ successMessage }}</div>
+    }
+    @if (errorMessage) {
+      <div class="feedback error" role="alert">{{ errorMessage }}</div>
+    }
+
+    @if (formVisible && module.editable) {
+      <section class="form-card">
+        <div class="form-heading">
+          <div>
+            <h3>{{ editingId === null ? 'Crear registro' : 'Editar registro' }}</h3>
+            <p>Completa la información correspondiente al modelo del servicio.</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Cerrar formulario" (click)="closeForm()">×</button>
+        </div>
+        <form (ngSubmit)="save()">
+          <div class="form-grid">
+            @for (field of module.fields; track field.name) {
+              <label class="form-field">
+                <span>{{ field.label }}</span>
+                <input
+                  [type]="field.type"
+                  [name]="field.name"
+                  [ngModel]="formValues[field.name]"
+                  (ngModelChange)="formValues[field.name] = $event"
+                  [autocomplete]="field.type === 'password' ? 'new-password' : 'off'"
+                  [placeholder]="field.type === 'number' ? 'Ingresa el identificador' : field.label">
+              </label>
+            }
+          </div>
+          @if (resource === 'usuarios') {
+            <p class="form-hint">La contraseña requiere al menos 5 caracteres, una mayúscula, un número y un carácter especial permitido.</p>
+          }
+          <div class="form-actions">
+            <button type="button" class="secondary-button" (click)="closeForm()">Cancelar</button>
+            <button type="submit" class="primary-button" [disabled]="saving">
+              {{ saving ? 'Guardando…' : editingId === null ? 'Crear registro' : 'Guardar cambios' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="data-card">
+      <div class="data-toolbar">
+        <div>
+          <h3>Registros</h3>
+          <p>Datos obtenidos directamente del backend.</p>
+        </div>
+        <div class="toolbar-controls">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              [placeholder]="'Buscar en ' + module.title.toLocaleLowerCase()"
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="applySearch()"
+              aria-label="Buscar registros">
+          </label>
+          @if (resource === 'personas') {
+            <div class="identification-search">
+              <input
+                type="number"
+                min="1"
+                [(ngModel)]="identificationQuery"
+                (keyup.enter)="searchPersonByIdentification()"
+                placeholder="Identificación">
+              <button class="secondary-button" type="button" (click)="searchPersonByIdentification()">Consultar</button>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (module.parentPrompt) {
+        <div class="parent-filter">
+          <label>
+            <span>{{ module.parentPrompt }}</span>
+            <input
+              type="number"
+              min="1"
+              [(ngModel)]="parentId"
+              [placeholder]="module.parentRequired ? 'Ej. 1' : 'Todos los registros'"
+              (keyup.enter)="loadRows()">
+          </label>
+          <button class="secondary-button filter-button" type="button" (click)="loadRows()">Consultar</button>
+          @if (!module.parentRequired) {
+            <span class="filter-help">Deja vacío para consultar todos.</span>
+          }
+        </div>
+      }
+
+      @if (loading) {
+        <div class="loading-state"><span class="spinner"></span><span>Consultando información…</span></div>
+      } @else if (visibleRows.length > 0) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                @for (column of module.columns; track column.key) {
+                  <th>{{ column.label }}</th>
+                }
+                @if (module.editable || resource === 'ciudades') {
+                  <th class="actions-heading">Acciones</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of visibleRows; track $index) {
+                <tr>
+                  @for (column of module.columns; track column.key) {
+                    <td>{{ displayCell(row, column.key) }}</td>
+                  }
+                  @if (module.editable || resource === 'ciudades') {
+                    <td class="row-actions">
+                      @if (module.editable) {
+                        <button class="text-button" type="button" (click)="openEditForm(row)">Editar</button>
+                        <button
+                          class="text-button delete-action"
+                          type="button"
+                          [disabled]="deletingId !== null"
+                          (click)="deleteRow(row)">
+                          {{ deletingId === +displayCell(row, module.idField) ? 'Eliminando…' : 'Eliminar' }}
+                        </button>
+                        @if (resource === 'personas') {
+                          <button class="text-button" type="button" (click)="showPersonDetails(row)">Detalle</button>
+                        }
+                      } @else {
+                        <button class="text-button" type="button" (click)="showCityDetails(row)">Ver jerarquía</button>
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span>{{ filteredRows.length }} {{ filteredRows.length === 1 ? 'registro' : 'registros' }}</span>
+          <div class="pagination">
+            <button type="button" aria-label="Página anterior" [disabled]="currentPage <= 1" (click)="changePage(-1)">‹</button>
+            <span>{{ currentPage }} / {{ pageCount }}</span>
+            <button type="button" aria-label="Página siguiente" [disabled]="currentPage >= pageCount" (click)="changePage(1)">›</button>
+          </div>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <span class="empty-icon">{{ module.parentRequired && !parentId ? '⌖' : '▤' }}</span>
+          <h4>{{ module.parentRequired && !parentId ? 'Indica un registro relacionado' : 'Sin registros para mostrar' }}</h4>
+          <p>
+            @if (module.parentRequired && !parentId) {
+              Ingresa el identificador solicitado para consultar este catálogo.
+            } @else if (searchTerm) {
+              No encontramos coincidencias con “{{ searchTerm }}”.
+            } @else {
+              El backend no devolvió registros para esta consulta.
+            }
+          </p>
+          @if (module.editable && !searchTerm) {
+            <button class="secondary-button" type="button" (click)="openCreateForm()">Crear el primer registro</button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (detailsForCity !== null && cityDetails.length > 0) {
+      <section class="city-details">
+        <div class="form-heading">
+          <div>
+            <h3>Jerarquía geográfica</h3>
+            <p>Información asociada a la ciudad {{ detailsForCity }}.</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Cerrar detalle" (click)="detailsForCity = null">×</button>
+        </div>
+        <div class="hierarchy">
+          <span><small>País</small><strong>{{ cityDetails[0].paisNombre }}</strong></span>
+          <span><small>Departamento</small><strong>{{ cityDetails[0].departamentoNombre }}</strong></span>
+          <span><small>Provincia</small><strong>{{ cityDetails[0].provinciaNombre }}</strong></span>
+          <span><small>Ciudad</small><strong>{{ cityDetails[0].ciudadNombre }}</strong></span>
+        </div>
+      </section>
+    }
+
+    @if (loadingPersonDetails) {
+      <section class="city-details detail-loading">Consultando información de la persona…</section>
+    }
+    @if (personDetails; as person) {
+      <section class="city-details">
+        <div class="form-heading">
+          <div>
+            <h3>Detalle de persona</h3>
+            <p>{{ person.personaNombre }} {{ person.personaApellido }} · {{ person.personaNumeroIdentificacion }}</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Cerrar detalle" (click)="personDetails = null">×</button>
+        </div>
+        <div class="person-detail-grid">
+          <span><small>Correo</small><strong>{{ person.personaCorreo || '—' }}</strong></span>
+          <span><small>Teléfono móvil</small><strong>{{ person.personaTelefonoMovil || '—' }}</strong></span>
+          <span><small>Teléfono fijo</small><strong>{{ person.personaTelefonoFijo || '—' }}</strong></span>
+          <span><small>Dirección</small><strong>{{ person.personaDireccion || '—' }}</strong></span>
+          <span><small>Fecha de nacimiento</small><strong>{{ person.personaFechaNacimiento || '—' }}</strong></span>
+          <span><small>Ciudad ID</small><strong>{{ person.ciudad?.ciudadId ?? '—' }}</strong></span>
+          <span><small>Tipo de documento ID</small><strong>{{ person.tipoDocumento?.tipoDocumentoId ?? '—' }}</strong></span>
+          <span><small>Estado ID</small><strong>{{ person.estado?.estadoId ?? '—' }}</strong></span>
+        </div>
+      </section>
+    }
+  </section>
+} @else {
+  <section class="unknown-resource">
+    <h2>Módulo no disponible</h2>
+    <p>La sección solicitada no forma parte de los servicios documentados.</p>
+  </section>
+}

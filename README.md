@@ -143,3 +143,32 @@ Esta estructura está pensada para escalar fácilmente a:
 ---
 
 **Autor:** Proyecto base recomendado para Angular + Spring Boot 🔥
+---
+* npx ng deploy --base-href=/NailStudio/
+
+## Módulo administrativo
+
+El área privada se encuentra en `/dashboard`. El layout utiliza rutas lazy-loaded y
+protección con el guard de autenticación existente. Los módulos de administración
+se consultan bajo `/dashboard/admin/:resource`.
+
+La URL base de la API se centraliza en
+`src/app/core/services/api.config.ts`. La autenticación conserva el token en
+`sessionStorage` y el interceptor adjunta `Authorization: Bearer <token>` a las
+peticiones del backend, excepto al endpoint público de login.
+
+Operaciones integradas:
+
+| Recurso | Operaciones |
+|---|---|
+| Usuarios | Listado, creación, actualización y eliminación |
+| Personas | Listado, detalle por ID o identificación, creación, actualización y eliminación |
+| Tipos de estado y estados | Listado, creación, actualización y eliminación; filtro de estados por tipo |
+| Países | Listado |
+| Departamentos, provincias y ciudades | Consulta por el identificador de su entidad padre |
+| Información de ciudad | Consulta de la jerarquía geográfica |
+| Tipos de documento | Listado |
+
+La API documentada no expone operaciones para empleados, roles y permisos,
+notificaciones, ni CRUD para los catálogos geográficos y tipos de documento. Esas
+capacidades no se presentan como acciones disponibles en el módulo.

@@ -1,1 +1,33 @@
-<p>dashboard works!</p>
+<section class="welcome">
+  <div>
+    <div class="eyebrow">ESPACIO DE TRABAJO</div>
+    <h2>Todo en orden, desde un solo lugar.</h2>
+    <p>Administra los datos y la parametrización de NailStudio.</p>
+  </div>
+  <div class="welcome-mark" aria-hidden="true">N</div>
+</section>
+
+<section class="section-heading">
+  <div>
+    <h3>Acceso rápido</h3>
+    <p>Selecciona un módulo para consultar o administrar sus registros.</p>
+  </div>
+</section>
+
+<div class="module-grid">
+  @for (module of modules; track module.path) {
+    <a class="module-card" [routerLink]="['/dashboard/admin', module.path]">
+      <span class="module-icon">{{ module.icon }}</span>
+      <span class="module-copy">
+        <strong>{{ module.title }}</strong>
+        <small>{{ module.description }}</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </a>
+  }
+</div>
+
+<section class="notice">
+  <span class="notice-icon">i</span>
+  <p>Los módulos disponibles reflejan las operaciones publicadas por el backend. La gestión de roles, permisos, empleados y notificaciones no está implementada en la API documentada.</p>
+</section>

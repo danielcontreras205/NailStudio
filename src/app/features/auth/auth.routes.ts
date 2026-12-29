@@ -14,8 +14,7 @@ export const AUTH_ROUTES: Routes = [
       },
       {
         path: 'workspace',
-        canActivate: [authGuard],
-        loadComponent: () => import('./pages/workspace/workspace.component').then(m => m.WorkspaceComponent)
+        redirectTo: '/dashboard'
       },
       {
         path: '',
