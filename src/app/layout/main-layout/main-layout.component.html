@@ -1,4 +1,5 @@
 <div class="admin-shell">
+  <!-- Fondo interactivo que cierra la navegación lateral en pantallas pequeñas. -->
   <button
     class="sidebar-backdrop"
     [class.visible]="sidebarOpen"
@@ -6,6 +7,7 @@
     (click)="sidebarOpen = false">
   </button>
 
+  <!-- Navegación entre módulos y acciones de cuenta de la sesión activa. -->
   <aside class="sidebar" [class.open]="sidebarOpen">
     <a class="brand" routerLink="/dashboard" aria-label="NailStudio, panel principal">
       <span class="brand-mark">N</span>
@@ -51,6 +53,7 @@
     </div>
   </aside>
 
+  <!-- Encabezado contextual y contenido de la ruta hija seleccionada. -->
   <section class="main-column">
     <header class="topbar">
       <button class="menu-toggle" aria-label="Abrir menú" (click)="sidebarOpen = !sidebarOpen">☰</button>

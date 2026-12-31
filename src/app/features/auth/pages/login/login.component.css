@@ -1,3 +1,4 @@
+/* Estilos de la pantalla de acceso, incluidos formulario, panel visual y estados adaptables. */
 :host {
   --pink: #f6e9ee;
   --green: #355f57;
@@ -97,6 +98,7 @@
   transform: translateX(-3px);
 }
 
+/* Distribución principal en panel de imagen y formulario. */
 .login-layout {
   display: grid;
   width: min(100%, 1100px);
@@ -107,6 +109,7 @@
   padding-block: 84px 52px;
 }
 
+/* Tratamiento de la imagen ilustrativa y sus elementos superpuestos. */
 .login-art {
   position: relative;
   min-height: 520px;
@@ -209,6 +212,7 @@
   letter-spacing: 1.2px;
 }
 
+/* Superficie y jerarquía visual del formulario de autenticación. */
 .login-panel {
   display: flex;
   align-items: center;
@@ -260,6 +264,7 @@ h1 span {
   line-height: 1.8;
 }
 
+/* Presentación de campos, controles y mensajes de validación. */
 .form-field {
   margin-bottom: 22px;
 }
@@ -419,6 +424,7 @@ h1 span {
   stroke-width: 1.3;
 }
 
+/* Nota de seguridad y pie de la página de acceso. */
 .login-footer {
   display: flex;
   min-height: 45px;
@@ -448,6 +454,7 @@ h1 span {
   }
 }
 
+/* Ajustes del diseño para distintos anchos y reducción de movimiento. */
 @media (min-width: 1500px) {
   .login-layout {
     min-height: 680px;

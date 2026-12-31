@@ -1,3 +1,4 @@
+/* El layout de autenticación delega la presentación a sus vistas hijas. */
 :host {
   display: block;
 }

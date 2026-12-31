@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+// Enruta las áreas principales mediante carga diferida y redirige rutas desconocidas al inicio.
 export const routes: Routes = [
   {
     path: '',

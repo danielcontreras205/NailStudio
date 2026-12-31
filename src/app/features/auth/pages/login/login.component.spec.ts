@@ -5,11 +5,13 @@ import { Router, provideRouter } from '@angular/router';
 
 import { LoginComponent } from './login.component';
 
+// Pruebas de autenticación, persistencia de sesión y tratamiento de respuestas.
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
   let httpTestingController: HttpTestingController;
 
+  // Configura cliente HTTP simulado y crea el componente para cada caso.
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
@@ -28,15 +30,18 @@ describe('LoginComponent', () => {
     httpTestingController = TestBed.inject(HttpTestingController);
   });
 
+  // Verifica que no queden solicitudes pendientes y limpia los datos de sesión.
   afterEach(() => {
     httpTestingController.verify();
     sessionStorage.clear();
   });
 
+  // Comprueba la creación del componente de login.
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  // Verifica envío de credenciales, almacenamiento de sesión y navegación exitosa.
   it('should submit credentials, store the session and navigate to the workspace', () => {
     const router = TestBed.inject(Router);
     const navigateSpy = spyOn(router, 'navigate').and.returnValue(Promise.resolve(true));
@@ -65,6 +70,7 @@ describe('LoginComponent', () => {
     expect(component.isLoading).toBeFalse();
   });
 
+  // Comprueba el mensaje presentado cuando la API rechaza las credenciales.
   it('should show a clear message when the API rejects the credentials', () => {
     component.username = 'studioUser';
     component.password = 'incorrect';
@@ -77,6 +83,7 @@ describe('LoginComponent', () => {
     expect(component.isLoading).toBeFalse();
   });
 
+  // Verifica la extracción de los datos de autenticación desde la envoltura API.
   it('should read the documented response envelope and store its login data', () => {
     component.username = 'studioUser';
     component.password = 'secret';

@@ -1,3 +1,4 @@
+/* Estilos del sitio público: identidad visual, secciones de portada y adaptación responsiva. */
 :host {
   --pink: #f6e9ee;
   --green: #355f57;
@@ -159,6 +160,7 @@
   display: none;
 }
 
+/* Composición de portada, llamada principal y recurso visual destacado. */
 .hero {
   position: relative;
   display: grid;
@@ -385,6 +387,7 @@ p {
   animation: scroll-hint 1.5s ease-in-out infinite;
 }
 
+/* Bloque de historia y presentación del estudio. */
 .intro {
   position: relative;
   padding-top: 111px;
@@ -468,6 +471,7 @@ p {
   font-weight: 400;
 }
 
+/* Tarjetas y contenido visual del catálogo de servicios. */
 .services {
   padding-top: 102px;
   padding-bottom: 108px;
@@ -622,6 +626,7 @@ p {
   font-size: 16px;
 }
 
+/* Sección narrativa de trayectoria y cronología. */
 .journey {
   display: grid;
   grid-template-columns: 0.95fr 0.83fr;
@@ -747,6 +752,7 @@ p {
   min-height: 46px;
 }
 
+/* Área editorial de marca con fondo y elementos ilustrativos. */
 .greenhouse {
   position: relative;
   display: grid;
@@ -870,6 +876,7 @@ p {
   letter-spacing: 0;
 }
 
+/* Panel de contacto y enlaces de conversión hacia canales externos. */
 .contact {
   display: grid;
   grid-template-columns: 1fr 0.78fr;
@@ -965,6 +972,7 @@ p {
   transform: rotate(17deg);
 }
 
+/* Pie de página, enlaces sociales y navegación secundaria. */
 .site-footer {
   padding: 44px max(56px, calc((100vw - 1240px) / 2)) 0;
   background: #e9efec;
@@ -1087,6 +1095,7 @@ p {
   100% { opacity: 0; transform: translateY(7px); }
 }
 
+/* Ajustes de composición para pantallas amplias, móviles y preferencias de movimiento. */
 @media (min-width: 1450px) {
   .greenhouse {
     width: min(100% - 112px, 1240px);

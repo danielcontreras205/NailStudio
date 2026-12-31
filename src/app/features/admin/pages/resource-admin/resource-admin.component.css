@@ -1,3 +1,4 @@
+/* Estilos de consulta y mantenimiento de recursos en el panel administrativo. */
 :host { display: block; }
 .module-page { min-width: 0; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
@@ -16,6 +17,7 @@
 .feedback.success { border: 1px solid #d6ebde; background: #f2faf5; color: #3a7651; }
 .feedback.error { border: 1px solid #efd6d8; background: #fff7f7; color: #a24e56; }
 .data-card, .form-card, .city-details { border: 1px solid #efedf0; border-radius: 11px; background: #fff; box-shadow: 0 3px 12px rgb(46 34 43 / 2%); }
+/* Superficie de edición y disposición adaptable de sus campos. */
 .form-card { margin-bottom: 16px; padding: 19px 20px; }
 .form-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 17px; }
 .form-heading h3, .data-toolbar h3 { margin: 0 0 5px; color: #35313a; font-size: 13px; font-weight: 650; }
@@ -30,6 +32,7 @@
 .field-error { color: #a24e56; }
 .form-hint { margin: 12px 0 0; color: #8e7882; font-size: 10px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 17px; }
+/* Barra de herramientas, filtros, tabla, paginación y estados sin datos. */
 .data-card { overflow: hidden; }
 .data-toolbar { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 17px; }
 .search-box { width: min(250px, 45%); height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #ece9ec; border-radius: 7px; color: #a39ca5; }
@@ -66,6 +69,7 @@ tbody tr:hover { background: #fdfbfd; }
 .empty-icon { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px; background: #f8f2f5; color: #b37892; font-size: 19px; }
 .empty-state h4 { margin: 0; color: #56515a; font-size: 12px; font-weight: 600; }
 .empty-state p { max-width: 320px; margin: -3px 0 3px; color: #96919a; font-size: 10px; line-height: 1.5; }
+/* Presentación de detalles de persona y jerarquía geográfica. */
 .city-details { margin-top: 15px; padding: 18px; }
 .city-details .form-heading { margin-bottom: 14px; }
 .hierarchy { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -79,9 +83,11 @@ tbody tr:hover { background: #fdfbfd; }
 .person-detail-grid small { margin-bottom: 6px; color: #9b959d; font-size: 9px; }
 .person-detail-grid strong { overflow-wrap: anywhere; color: #514c55; font-size: 10px; font-weight: 600; }
 .detail-loading { min-height: 60px; margin-top: 15px; border: 1px solid #efedf0; border-radius: 11px; background: #fff; }
+/* Mensaje de contingencia para una ruta sin configuración de recurso. */
 .unknown-resource { padding: 36px; border: 1px solid #efedf0; border-radius: 11px; background: #fff; }
 .unknown-resource h2 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
 .unknown-resource p { margin: 0; color: #89858d; font-size: 11px; }
+/* Ajustes de formularios, controles y paneles para tabletas y móviles. */
 @media (max-width: 760px) {
   .page-heading { align-items: flex-start; }
   .page-heading h2 { font-size: 25px; }

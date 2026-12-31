@@ -1,3 +1,4 @@
+/* Estilos del marco administrativo y de su navegación lateral adaptable. */
 :host {
   display: block;
   min-height: 100vh;
@@ -14,6 +15,7 @@
   font-family: Inter, "Segoe UI", sans-serif;
 }
 
+/* Navegación de módulos, estado de cuenta y acción de cierre de sesión. */
 .sidebar {
   width: 252px;
   position: fixed;
@@ -78,6 +80,7 @@
 .account-name { min-width: 0; overflow: hidden; color: #4b4952; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .account-name small { display: block; margin-top: 3px; color: #a4a0a7; font-size: 10px; font-weight: 400; }
 .logout-button { margin-left: auto; border: 0; background: none; color: #8f8990; font-size: 18px; cursor: pointer; }
+/* Columna de contenido con encabezado contextual y vista hija. */
 .main-column { min-height: 100vh; margin-left: 252px; }
 .topbar { height: 83px; display: flex; align-items: center; justify-content: space-between; padding: 0 38px; border-bottom: 1px solid var(--line); background: #fff; }
 .breadcrumbs { margin-bottom: 5px; color: #a3a0a7; font-size: 10px; }
@@ -89,6 +92,7 @@
 .page-content { max-width: 1500px; margin: 0 auto; padding: 31px 38px 50px; }
 .menu-toggle, .sidebar-backdrop { display: none; }
 
+/* Comportamiento del menú lateral y del encabezado en tabletas y móviles. */
 @media (max-width: 760px) {
   .sidebar { transform: translateX(-100%); transition: transform .2s ease; }
   .sidebar.open { transform: translateX(0); }

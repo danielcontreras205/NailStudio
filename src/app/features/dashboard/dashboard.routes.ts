@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '../../core/guards/auth.guard';
 import { MainLayoutComponent } from '../../layout/main-layout/main-layout.component';
 
+// Rutas protegidas del panel: inicio administrativo y páginas por recurso.
 export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',

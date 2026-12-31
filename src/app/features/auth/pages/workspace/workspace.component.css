@@ -1,3 +1,4 @@
+/* Vista de transición sin contenido visual propio. */
 :host {
   display: block;
   min-height: 100vh;

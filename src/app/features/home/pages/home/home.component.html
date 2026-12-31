@@ -2,6 +2,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
 
+<!-- Navegación pública con menú adaptable y acceso al inicio de sesión. -->
 <header class="site-header">
   <a class="brand" href="#inicio" aria-label="NailStudio, inicio" (click)="closeMenu()">
     <span class="brand-mark" aria-hidden="true">
@@ -32,7 +33,9 @@
   </nav>
 </header>
 
+<!-- Contenido de presentación organizado por secciones ancladas desde la navegación. -->
 <main #mainContent>
+  <!-- Presentación principal y llamada a explorar o contactar el estudio. -->
   <section class="hero section-shell" id="inicio">
     <div class="hero-copy reveal">
       <span class="eyebrow"><span class="eyebrow-dot"></span> Tu momento, tu estilo</span>
@@ -68,6 +71,7 @@
     <div class="hero-scroll" aria-hidden="true"><span></span> Desliza para descubrir</div>
   </section>
 
+  <!-- Historia y propuesta de valor del estudio. -->
   <section class="intro section-shell" id="nosotros">
     <div class="section-kicker reveal"><span>01</span><span class="kicker-rule"></span><span>Un poquito de nosotras</span></div>
     <div class="intro-content">
@@ -81,6 +85,7 @@
     <div class="intro-stamp" aria-hidden="true"><span>con cariño</span><b>♡</b><span>desde México</span></div>
   </section>
 
+  <!-- Catálogo visual de servicios ofrecidos. -->
   <section class="services section-shell" id="servicios">
     <div class="section-heading reveal">
       <div>
@@ -136,6 +141,7 @@
     <div class="service-footer reveal"><span class="tiny-leaf" aria-hidden="true">✳</span> Cada cita comienza con una conversación y termina con una sonrisa.</div>
   </section>
 
+  <!-- Recorrido de la artista y contexto de su experiencia. -->
   <section class="journey section-shell" id="experiencia">
     <div class="journey-photo reveal">
       <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1100&q=85" alt="Artista preparando con cuidado un servicio de belleza" loading="lazy">
@@ -166,6 +172,7 @@
     </div>
   </section>
 
+  <!-- Bloque editorial que comunica el ambiente y la identidad del estudio. -->
   <section class="greenhouse section-shell">
     <div class="greenhouse-content reveal">
       <span class="eyebrow light-eyebrow"><span class="eyebrow-dot"></span> Un respiro entre tus días</span>
@@ -183,6 +190,7 @@
     <div class="greenhouse-bottom"><span>NATURAL · CÁLIDO · TUYO</span><span>Un pequeño jardín para el alma</span></div>
   </section>
 
+  <!-- Opciones de contacto y enlaces externos para agendar por WhatsApp. -->
   <section class="contact section-shell" id="contacto">
     <div class="contact-intro reveal">
       <div class="section-kicker"><span>04</span><span class="kicker-rule"></span><span>Tu próximo momento favorito</span></div>
@@ -205,6 +213,7 @@
   </section>
 </main>
 
+<!-- Enlaces sociales, acceso de clientes y retorno al inicio. -->
 <footer class="site-footer">
   <div class="footer-main">
     <a class="brand footer-brand" href="#inicio" aria-label="NailStudio, volver al inicio">

@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+/**
+ * Página principal del módulo administrativo; expone accesos a los catálogos
+ * configurados para su consulta o mantenimiento.
+ */
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -9,6 +13,7 @@ import { RouterLink } from '@angular/router';
   styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent {
+  /** Catálogos y rutas que la plantilla presenta como accesos rápidos. */
   readonly modules = [
     { path: 'usuarios', title: 'Usuarios', description: 'Cuentas de acceso y estado', icon: '♙' },
     { path: 'personas', title: 'Personas', description: 'Información y contacto', icon: '♧' },

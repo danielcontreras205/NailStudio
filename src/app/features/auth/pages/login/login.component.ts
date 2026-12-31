@@ -5,6 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 
+/**
+ * Componente del módulo de autenticación que valida las credenciales,
+ * presenta errores del servicio y dirige al usuario tras iniciar sesión.
+ */
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -20,17 +24,21 @@ export class LoginComponent {
   errorMessage = '';
   readonly currentYear = new Date().getFullYear();
 
+  /** Recibe los servicios de autenticación y navegación utilizados por la vista. */
   constructor(
     private authService: AuthService,
     private router: Router
   ) {}
 
+  /** Valida los campos, solicita autenticación y procesa la navegación o el error. */
   login(): void {
+    // Evitar solicitudes duplicadas mientras hay un intento en curso.
     if (this.isLoading) {
       return;
     }
 
     const username = this.username.trim();
+    // Exigir usuario y contraseña antes de invocar el servicio.
     if (!username || !this.password) {
       this.errorMessage = 'Escribe tu usuario y contraseña para continuar.';
       return;
@@ -46,6 +54,7 @@ export class LoginComponent {
       },
       error: (error: HttpErrorResponse) => {
         this.isLoading = false;
+        // Traducir errores comunes de autenticación y conectividad a mensajes para la vista.
         if (error.status === 403) {
           this.errorMessage = 'No pudimos validar tus datos. Revisa tu usuario y contraseña e inténtalo de nuevo.';
         } else if (error.status === 0) {
@@ -57,6 +66,7 @@ export class LoginComponent {
     });
   }
 
+  /** Alterna entre mostrar y ocultar el valor del campo de contraseña. */
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }

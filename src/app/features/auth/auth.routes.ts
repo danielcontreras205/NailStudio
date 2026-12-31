@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '../../core/guards/auth.guard';
 import { AuthLayoutComponent } from '../../layout/auth-layout/auth-layout.component';
 
+// Rutas del módulo de autenticación bajo /auth, alojadas en el layout correspondiente.
 export const AUTH_ROUTES: Routes = [
   {
     path: '',

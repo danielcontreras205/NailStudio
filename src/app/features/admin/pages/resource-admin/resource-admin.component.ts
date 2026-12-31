@@ -16,11 +16,13 @@ import { ParametrizacionApiService } from '../../../../core/services/parametriza
 import { PersonaApiService } from '../../../../core/services/persona-api.service';
 import { UsuarioApiService } from '../../../../core/services/usuario-api.service';
 
+/** Columna visible en la tabla del recurso administrativo. */
 interface AdminColumn {
   key: string;
   label: string;
 }
 
+/** Campo de captura del formulario y, si aplica, ruta de su valor en el modelo. */
 interface AdminField {
   name: string;
   label: string;
@@ -28,6 +30,7 @@ interface AdminField {
   source?: string;
 }
 
+/** Metadatos de presentación y edición para cada recurso administrativo. */
 interface ResourceConfig {
   title: string;
   description: string;
@@ -39,6 +42,10 @@ interface ResourceConfig {
   parentRequired?: boolean;
 }
 
+/**
+ * Módulo administrativo genérico para consultar catálogos, filtrar y paginar
+ * resultados, mantener recursos editables y mostrar detalles asociados.
+ */
 @Component({
   selector: 'app-resource-admin',
   standalone: true,
@@ -47,7 +54,9 @@ interface ResourceConfig {
   styleUrl: './resource-admin.component.css'
 })
 export class ResourceAdminComponent implements OnInit, OnDestroy {
+  /** Número máximo de registros mostrados en cada página. */
   readonly pageSize = 8;
+  /** Definición de columnas, campos y permisos de cada recurso soportado. */
   readonly resourceConfigs: Record<string, ResourceConfig> = {
     usuarios: {
       title: 'Usuarios',
@@ -226,6 +235,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
 
   private readonly routeSubscription: Subscription;
 
+  /** Inyecta servicios y actualiza el estado al cambiar el recurso de la ruta. */
   constructor(
     private readonly route: ActivatedRoute,
     private readonly usuarioApi: UsuarioApiService,
@@ -233,6 +243,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     private readonly parametrizacionApi: ParametrizacionApiService,
     private readonly geografiaApi: GeografiaApiService
   ) {
+    // Reiniciar filtros y detalles para cada recurso antes de solicitar sus filas.
     this.routeSubscription = this.route.paramMap.subscribe(params => {
       this.resource = params.get('resource') ?? '';
       this.config = this.resourceConfigs[this.resource] ?? null;
@@ -251,12 +262,15 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** No requiere inicialización adicional; la carga depende del parámetro de ruta. */
   ngOnInit(): void {}
 
+  /** Cancela la suscripción a los parámetros de ruta al destruir la página. */
   ngOnDestroy(): void {
     this.routeSubscription.unsubscribe();
   }
 
+  /** Devuelve las filas cuyos valores visibles coinciden con el término de búsqueda. */
   get filteredRows(): unknown[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
     if (!term || !this.config) {
@@ -270,15 +284,18 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** Obtiene el segmento de filas correspondiente a la página actual. */
   get visibleRows(): unknown[] {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.filteredRows.slice(start, start + this.pageSize);
   }
 
+  /** Calcula al menos una página, incluso cuando no hay resultados. */
   get pageCount(): number {
     return Math.max(1, Math.ceil(this.filteredRows.length / this.pageSize));
   }
 
+  /** Selecciona y ejecuta la consulta asociada al recurso y a su filtro padre. */
   loadRows(): void {
     if (!this.config) {
       return;
@@ -289,6 +306,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     if (this.config.parentRequired && !this.validParentId()) {
       return;
     }
+    // Rechazar identificadores opcionales no vacíos si no son enteros positivos.
     if (this.parentId.trim() && !this.validParentId()) {
       this.errorMessage = 'Ingresa un identificador entero mayor que cero.';
       return;
@@ -297,6 +315,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     this.loading = true;
     let request: Observable<ApiResponse<unknown>> | undefined;
 
+    // Resolver el endpoint mediante el recurso actualmente seleccionado.
     switch (this.resource) {
       case 'usuarios':
         request = this.usuarioApi.listar();
@@ -336,10 +355,12 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     request.subscribe({
       next: response => {
         this.loading = false;
+        // Usar únicamente el arreglo contenido en la respuesta del backend.
         this.rows = Array.isArray(response.datos) ? response.datos : [];
       },
       error: (error: HttpErrorResponse) => {
         this.loading = false;
+        // Tratar ausencia de registros como tabla vacía; comunicar otros fallos.
         if (error.status === 404) {
           this.rows = [];
           return;
@@ -349,14 +370,17 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Reinicia la paginación después de modificar el término de búsqueda. */
   applySearch(): void {
     this.currentPage = 1;
   }
 
+  /** Desplaza la página dentro de los límites calculados para los resultados. */
   changePage(direction: number): void {
     this.currentPage = Math.min(this.pageCount, Math.max(1, this.currentPage + direction));
   }
 
+  /** Prepara un formulario vacío para crear un registro editable. */
   openCreateForm(): void {
     if (!this.config?.editable) {
       return;
@@ -369,12 +393,14 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     this.loadTiposEstadoForForm();
   }
 
+  /** Carga en el formulario los valores del registro seleccionado para editarlo. */
   openEditForm(row: unknown): void {
     if (!this.config?.editable) {
       return;
     }
     this.editingId = Number(this.readPath(row, this.config.idField));
     this.formValues = {};
+    // Mapear las propiedades configuradas, incluidas las relaciones anidadas.
     for (const field of this.config.fields) {
       const value = this.readPath(row, field.source ?? field.name);
       this.formValues[field.name] = value === null || value === undefined ? '' : String(value);
@@ -385,12 +411,14 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     this.loadTiposEstadoForForm();
   }
 
+  /** Cierra el formulario y descarta sus valores temporales. */
   closeForm(): void {
     this.formVisible = false;
     this.editingId = null;
     this.formValues = {};
   }
 
+  /** Valida, construye y envía la operación de creación o actualización seleccionada. */
   save(): void {
     if (!this.config?.editable || this.saving || !this.validateForm()) {
       return;
@@ -398,6 +426,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     const payload = this.buildPayload();
     let request: Observable<ApiResponse<unknown>> | undefined;
 
+    // Elegir el endpoint según recurso y si el formulario edita o crea.
     switch (this.resource) {
       case 'usuarios':
         request = this.editingId === null
@@ -440,15 +469,18 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Confirma y solicita la eliminación del registro seleccionado. */
   deleteRow(row: unknown): void {
     if (!this.config?.editable || this.deletingId !== null) {
       return;
     }
     const id = Number(this.readPath(row, this.config.idField));
+    // Solicitar confirmación explícita antes de ejecutar una eliminación irreversible.
     if (!Number.isFinite(id) || !window.confirm(`¿Eliminar el registro ${id}? Esta acción no se puede deshacer.`)) {
       return;
     }
     let request: Observable<ApiResponse<unknown>> | undefined;
+    // Resolver el endpoint de eliminación según el catálogo editable.
     switch (this.resource) {
       case 'usuarios':
         request = this.usuarioApi.eliminar(id);
@@ -481,6 +513,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Consulta la jerarquía geográfica asociada a la fila de ciudad. */
   showCityDetails(row: unknown): void {
     const id = Number(this.readPath(row, 'ciudadId'));
     this.detailsForCity = id;
@@ -495,6 +528,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Recupera y presenta los datos completos de la persona seleccionada. */
   showPersonDetails(row: unknown): void {
     const id = Number(this.readPath(row, 'personaId'));
     this.personDetails = null;
@@ -511,8 +545,10 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Valida un número de identificación y consulta a la persona correspondiente. */
   searchPersonByIdentification(): void {
     const identification = this.identificationQuery.trim();
+    // Aceptar solo dígitos cuyo valor entero sea mayor que cero.
     if (!/^\d+$/.test(identification) || Number(identification) < 1) {
       this.errorMessage = 'Ingresa un número de identificación entero mayor que cero.';
       return;
@@ -532,6 +568,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Convierte una ruta de propiedad en texto apto para mostrar en una celda. */
   displayCell(row: unknown, path: string): string {
     const value = this.readPath(row, path);
     if (value === null || value === undefined || value === '') {
@@ -540,8 +577,10 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     return typeof value === 'object' ? '—' : String(value);
   }
 
+  /** Recorre una ruta de propiedades anidadas y devuelve el valor encontrado. */
   private readPath(source: unknown, path: string): unknown {
     let value: unknown = source;
+    // Detener el recorrido cuando algún segmento no existe o no es un objeto.
     for (const part of path.split('.')) {
       if (typeof value !== 'object' || value === null || !(part in value)) {
         return undefined;
@@ -551,10 +590,12 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     return value;
   }
 
+  /** Comprueba que el filtro de entidad padre sea un entero positivo. */
   private validParentId(): boolean {
     return /^\d+$/.test(this.parentId.trim()) && Number(this.parentId) > 0;
   }
 
+  /** Carga una sola vez los tipos de estado requeridos por el formulario de estados. */
   loadTiposEstadoForForm(): void {
     if (this.resource !== 'estados' || this.tipoEstadosLoaded || this.tipoEstadosLoading) {
       return;
@@ -575,7 +616,9 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Aplica las validaciones específicas del recurso antes de enviar el formulario. */
   private validateForm(): boolean {
+    // Validar presencia y complejidad de credenciales al mantener usuarios.
     if (this.resource === 'usuarios') {
       const username = this.formValues['usuarioUsuario']?.trim() ?? '';
       const password = this.formValues['usuarioContrasena'] ?? '';
@@ -598,16 +641,19 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     }
     if (this.resource === 'estados') {
       const tipoEstadoId = Number(this.formValues['tipoEstadoId']);
+      // El estado debe apuntar a un tipo incluido en el catálogo cargado.
       if (!this.tipoEstadosLoaded || !this.tipoEstados.some(tipoEstado => tipoEstado.tipoEstadoId === tipoEstadoId)) {
         this.errorMessage = 'Selecciona un tipo de estado disponible.';
         return false;
       }
     }
+    // Comprobar formato del correo solo cuando se proporciona uno.
     if (this.resource === 'personas' && this.formValues['personaCorreo'] &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.formValues['personaCorreo'])) {
       this.errorMessage = 'Escribe un correo electrónico válido.';
       return false;
     }
+    // Revisar que los campos numéricos opcionales sean enteros positivos.
     const invalidNumber = this.config?.fields.find(field => {
       const value = this.formValues[field.name]?.trim();
       return field.type === 'number' && value !== undefined && value !== '' &&
@@ -621,6 +667,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     return true;
   }
 
+  /** Construye el cuerpo de API convirtiendo tipos y referencias relacionadas. */
   private buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
     const relationFields: Record<string, { property: string; id: string }> = {
@@ -631,6 +678,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
       usuarioId: { property: 'usuario', id: 'usuarioId' }
     };
 
+    // Omitir campos vacíos y serializar las relaciones con sus objetos de identificador.
     for (const field of this.config?.fields ?? []) {
       const value = this.formValues[field.name]?.trim();
       if (!value) {
@@ -648,6 +696,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     return payload;
   }
 
+  /** Extrae el mensaje comunicado por la API o genera uno según el estado HTTP. */
   private getErrorMessage(error: HttpErrorResponse): string {
     const body = error.error as { mesage?: string; message?: string } | string | null;
     if (typeof body === 'string' && body.trim()) {
