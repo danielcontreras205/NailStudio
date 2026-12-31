@@ -8,7 +8,8 @@ import { Observable, Subscription } from 'rxjs';
 import {
   ApiResponse,
   CiudadInfoRecord,
-  PersonaRecord
+  PersonaRecord,
+  TipoEstadoRecord
 } from '../../../../core/models/admin.model';
 import { GeografiaApiService } from '../../../../core/services/geografia-api.service';
 import { ParametrizacionApiService } from '../../../../core/services/parametrizacion-api.service';
@@ -127,7 +128,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
       fields: [
         { name: 'estadoNombre', label: 'Nombre', type: 'text' },
         { name: 'estadoDescripcion', label: 'Descripción', type: 'text' },
-        { name: 'tipoEstadoId', label: 'ID de tipo de estado', type: 'number', source: 'tipoEstado.tipoEstadoId' },
+        { name: 'tipoEstadoId', label: 'Tipo de estado', type: 'number', source: 'tipoEstado.tipoEstadoId' },
         { name: 'estadoUsuarioEdicionId', label: 'ID de usuario editor', type: 'number' }
       ]
     },
@@ -214,6 +215,10 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
   formVisible = false;
   editingId: number | null = null;
   formValues: Record<string, string> = {};
+  tipoEstados: TipoEstadoRecord[] = [];
+  tipoEstadosLoading = false;
+  tipoEstadosLoaded = false;
+  tipoEstadosError = '';
   cityDetails: CiudadInfoRecord[] = [];
   detailsForCity: number | null = null;
   personDetails: PersonaRecord | null = null;
@@ -357,10 +362,11 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
       return;
     }
     this.editingId = null;
-    this.formValues = {};
+    this.formValues = this.resource === 'estados' ? { tipoEstadoId: '' } : {};
     this.formVisible = true;
     this.errorMessage = '';
     this.successMessage = '';
+    this.loadTiposEstadoForForm();
   }
 
   openEditForm(row: unknown): void {
@@ -376,6 +382,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     this.formVisible = true;
     this.errorMessage = '';
     this.successMessage = '';
+    this.loadTiposEstadoForForm();
   }
 
   closeForm(): void {
@@ -548,6 +555,26 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     return /^\d+$/.test(this.parentId.trim()) && Number(this.parentId) > 0;
   }
 
+  loadTiposEstadoForForm(): void {
+    if (this.resource !== 'estados' || this.tipoEstadosLoaded || this.tipoEstadosLoading) {
+      return;
+    }
+
+    this.tipoEstadosLoading = true;
+    this.tipoEstadosError = '';
+    this.parametrizacionApi.listarTiposEstado().subscribe({
+      next: response => {
+        this.tipoEstados = Array.isArray(response.datos) ? response.datos : [];
+        this.tipoEstadosLoaded = true;
+        this.tipoEstadosLoading = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.tipoEstadosLoading = false;
+        this.tipoEstadosError = this.getErrorMessage(error);
+      }
+    });
+  }
+
   private validateForm(): boolean {
     if (this.resource === 'usuarios') {
       const username = this.formValues['usuarioUsuario']?.trim() ?? '';
@@ -568,6 +595,13 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     if (this.resource === 'estados' && !this.formValues['estadoNombre']?.trim()) {
       this.errorMessage = 'El nombre del estado es obligatorio.';
       return false;
+    }
+    if (this.resource === 'estados') {
+      const tipoEstadoId = Number(this.formValues['tipoEstadoId']);
+      if (!this.tipoEstadosLoaded || !this.tipoEstados.some(tipoEstado => tipoEstado.tipoEstadoId === tipoEstadoId)) {
+        this.errorMessage = 'Selecciona un tipo de estado disponible.';
+        return false;
+      }
     }
     if (this.resource === 'personas' && this.formValues['personaCorreo'] &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.formValues['personaCorreo'])) {

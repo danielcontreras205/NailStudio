@@ -36,13 +36,37 @@
             @for (field of module.fields; track field.name) {
               <label class="form-field">
                 <span>{{ field.label }}</span>
-                <input
-                  [type]="field.type"
-                  [name]="field.name"
-                  [ngModel]="formValues[field.name]"
-                  (ngModelChange)="formValues[field.name] = $event"
-                  [autocomplete]="field.type === 'password' ? 'new-password' : 'off'"
-                  [placeholder]="field.type === 'number' ? 'Ingresa el identificador' : field.label">
+                @if (resource === 'estados' && field.name === 'tipoEstadoId') {
+                  <select
+                    [name]="field.name"
+                    [ngModel]="formValues[field.name]"
+                    (ngModelChange)="formValues[field.name] = $event"
+                    [disabled]="tipoEstadosLoading || !!tipoEstadosError"
+                    required>
+                    <option value="" disabled>Seleccione un tipo de estado</option>
+                    @for (tipoEstado of tipoEstados; track tipoEstado.tipoEstadoId) {
+                      <option [value]="tipoEstado.tipoEstadoId">{{ tipoEstado.tipoEstadoNombre }}</option>
+                    }
+                  </select>
+                  @if (tipoEstadosLoading) {
+                    <small class="field-status" role="status">Consultando tipos de estado…</small>
+                  } @else if (tipoEstadosError) {
+                    <span class="field-error" role="alert">
+                      {{ tipoEstadosError }}
+                      <button type="button" class="text-button" (click)="loadTiposEstadoForForm()">Reintentar</button>
+                    </span>
+                  } @else if (tipoEstadosLoaded && tipoEstados.length === 0) {
+                    <small class="field-status" role="status">No hay tipos de estado disponibles.</small>
+                  }
+                } @else {
+                  <input
+                    [type]="field.type"
+                    [name]="field.name"
+                    [ngModel]="formValues[field.name]"
+                    (ngModelChange)="formValues[field.name] = $event"
+                    [autocomplete]="field.type === 'password' ? 'new-password' : 'off'"
+                    [placeholder]="field.type === 'number' ? 'Ingresa el identificador' : field.label">
+                }
               </label>
             }
           </div>
@@ -51,7 +75,7 @@
           }
           <div class="form-actions">
             <button type="button" class="secondary-button" (click)="closeForm()">Cancelar</button>
-            <button type="submit" class="primary-button" [disabled]="saving">
+            <button type="submit" class="primary-button" [disabled]="saving || (resource === 'estados' && tipoEstadosLoading)">
               {{ saving ? 'Guardando…' : editingId === null ? 'Crear registro' : 'Guardar cambios' }}
             </button>
           </div>
