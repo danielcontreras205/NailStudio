@@ -17,7 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
 })
 export class MainLayoutComponent {
   sidebarOpen = false;
-  readonly currentUser: User | null = this.getStoredUser();
+  readonly currentUser: User | null;
   pageTitle = 'Panel principal';
 
   /** Recibe autenticación y enrutamiento para actualizar la sesión y el contexto visual. */
@@ -25,6 +25,7 @@ export class MainLayoutComponent {
     private readonly authService: AuthService,
     private readonly router: Router
   ) {
+    this.currentUser = this.authService.getCurrentUser();
     // Mantener título y menú sincronizados con cada cambio de URL.
     this.router.events.subscribe(() => {
       const pathSegments = this.router.url.split('/').filter(Boolean);
@@ -53,11 +54,5 @@ export class MainLayoutComponent {
   logout(): void {
     this.authService.logout();
     void this.router.navigate(['/auth/login']);
-  }
-
-  /** Recupera el usuario serializado durante la autenticación, si existe. */
-  private getStoredUser(): User | null {
-    const storedUser = sessionStorage.getItem('nailstudio.auth.user');
-    return storedUser ? JSON.parse(storedUser) as User : null;
   }
 }

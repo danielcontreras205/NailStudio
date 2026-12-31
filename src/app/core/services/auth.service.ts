@@ -4,6 +4,7 @@ import { Observable, map, tap } from 'rxjs';
 
 import { ApiResponse } from '../models/admin.model';
 import { AuthResponse, LoginRequest } from '../models/auth.model';
+import { User } from '../models/user.model';
 import { API_BASE_URL } from './api.config';
 
 /**
@@ -43,6 +44,36 @@ export class AuthService {
   /** Indica si hay un token guardado para la sesión actual. */
   isAuthenticated(): boolean {
     return Boolean(sessionStorage.getItem(this.tokenKey));
+  }
+
+  /** Recupera el usuario de la sesión si los datos almacenados son válidos. */
+  getCurrentUser(): User | null {
+    const storedUser = sessionStorage.getItem(this.userKey);
+    if (!storedUser) {
+      return null;
+    }
+
+    try {
+      const user: unknown = JSON.parse(storedUser);
+      if (typeof user !== 'object' || user === null) {
+        return null;
+      }
+
+      const storedUserFields = user as Record<string, unknown>;
+      return typeof storedUserFields['usuarioId'] === 'number' &&
+        Number.isSafeInteger(storedUserFields['usuarioId']) &&
+        storedUserFields['usuarioId'] > 0 &&
+        typeof storedUserFields['usuarioUuid'] === 'string' &&
+        typeof storedUserFields['usuarioUsuario'] === 'string' &&
+        (typeof storedUserFields['rolId'] === 'number' || storedUserFields['rolId'] === null)
+        ? user as User
+        : null;
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        return null;
+      }
+      throw error;
+    }
   }
 
   /** Elimina las credenciales y los datos de usuario almacenados en la sesión. */

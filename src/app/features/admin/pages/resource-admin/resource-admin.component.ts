@@ -11,6 +11,7 @@ import {
   PersonaRecord,
   TipoEstadoRecord
 } from '../../../../core/models/admin.model';
+import { AuthService } from '../../../../core/services/auth.service';
 import { GeografiaApiService } from '../../../../core/services/geografia-api.service';
 import { ParametrizacionApiService } from '../../../../core/services/parametrizacion-api.service';
 import { PersonaApiService } from '../../../../core/services/persona-api.service';
@@ -118,8 +119,7 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
       ],
       fields: [
         { name: 'tipoEstadoNombre', label: 'Nombre', type: 'text' },
-        { name: 'tipoEstadoDescripcion', label: 'Descripción', type: 'text' },
-        { name: 'tipoEstadoUsuarioEdicionId', label: 'ID de usuario editor', type: 'number' }
+        { name: 'tipoEstadoDescripcion', label: 'Descripción', type: 'text' }
       ]
     },
     estados: {
@@ -241,7 +241,8 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
     private readonly usuarioApi: UsuarioApiService,
     private readonly personaApi: PersonaApiService,
     private readonly parametrizacionApi: ParametrizacionApiService,
-    private readonly geografiaApi: GeografiaApiService
+    private readonly geografiaApi: GeografiaApiService,
+    private readonly authService: AuthService
   ) {
     // Reiniciar filtros y detalles para cada recurso antes de solicitar sus filas.
     this.routeSubscription = this.route.paramMap.subscribe(params => {
@@ -424,6 +425,14 @@ export class ResourceAdminComponent implements OnInit, OnDestroy {
       return;
     }
     const payload = this.buildPayload();
+    if (this.resource === 'tipos-estado') {
+      const user = this.authService.isAuthenticated() ? this.authService.getCurrentUser() : null;
+      if (!user) {
+        this.errorMessage = 'No se encontró una sesión válida. Inicia sesión nuevamente.';
+        return;
+      }
+      payload['tipoEstadoUsuarioEdicionId'] = user.usuarioId;
+    }
     let request: Observable<ApiResponse<unknown>> | undefined;
 
     // Elegir el endpoint según recurso y si el formulario edita o crea.
